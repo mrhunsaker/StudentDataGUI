@@ -74,3 +74,9 @@ Use `docker compose` in place of `podman compose` when using Docker.
 Student records can contain sensitive personal information. Keep the application on a trusted machine or network, restrict access to the host and its persistent data directory, and follow your organization's student-record privacy and retention requirements. The documentation here does not imply that the application is a hosted or institutionally managed service.
 
 See the [repository README](https://github.com/mrhunsaker/StudentDataGUI/blob/main/README.md) for the full installation notes and [issues](https://github.com/mrhunsaker/StudentDataGUI/issues) for support.
+
+## Feature and implementation guide
+
+- [Feature guide](feature-guide.md) — page modules, common persistence pattern, artifacts, and data handling.
+- [Application source](https://github.com/mrhunsaker/StudentDataGUI/tree/main/StudentDataGUI)
+- [Database schema helpers](https://github.com/mrhunsaker/StudentDataGUI/blob/main/StudentDataGUI/appHelpers/sqlgenerate.py)

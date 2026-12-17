@@ -19,7 +19,7 @@ If a roster is found outside the package-local location, the helper may copy it 
 
 **Do not commit a live class roster.** Names and other roster identifiers are personal information. Keep operational rosters in a protected application data directory, and use a deliberately synthetic, minimal fixture for tests and public examples. Before publishing this repository, confirm that every tracked roster source and every historical version contains only approved synthetic data.
 
-The current repository tree contains two tracked `students.json` files with 115 string entries each, as well as a separate text file with a JSON-like extension. Their values are intentionally not reproduced here. Verify that these entries are synthetic and approved for publication; do not assume that the presence of a JSON file makes it a harmless template. The repository also contains a Python roster fallback, so review that source and its history as part of the same check.
+The current repository tree contains one tracked runtime-path `students.json` file with 115 string entries. Its entries resemble conventional personal names; their fictional or real-world status has not been established in this review, so do not treat this file as cleared for public release until its contents are confirmed synthetic. The repository also contains `json_Files/students.json.txt`, a separate text file containing Disney character names. That `.txt` file is not one of the JSON paths used by the roster loader. A Python roster fallback contains generic/test-style entries and should remain clearly labeled as test data. Review all roster sources and Git history before publication.
 
 ## Runtime storage
 
@@ -60,8 +60,9 @@ A container image rebuild does not replace the bind-mounted application data. Do
 
 Before publishing or mirroring the repository:
 
-- Confirm the two tracked JSON roster files contain only synthetic entries approved for publication.
-- Review the Python roster fallback and all test fixtures for real names or other identifiers.
+- Confirm that the 115 entries in `StudentDataGUI/json_Files/students.json` are synthetic and approved for publication before treating that file as safe to distribute.
+- Keep the Disney-character text fixture clearly marked as non-production test data; its `.txt` extension means it is not a JSON roster input used by the loader.
+- Keep the Python roster fallback clearly labeled as test data and review it and other fixtures for real names or identifiers.
 - Review Git history, branches, tags, releases, and generated documentation artifacts. Deleting a file from the latest commit does not erase earlier versions.
 - Keep runtime databases, rosters, exports, backups, logs, and screenshots out of source control.
 - Use synthetic data for issue reports, tests, tutorials, and screenshots.

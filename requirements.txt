@@ -1,0 +1,32 @@
+# Core web framework
+nicegui>=1.4.21
+fastapi>=0.104.0
+uvicorn>=0.24.0
+
+# Data processing and analysis
+pandas>=2.1.0
+numpy>=1.24.0
+matplotlib>=3.7.0
+plotly>=5.15.0
+
+# Database (sqlite3 is built into Python)
+
+# HTTP client
+aiohttp>=3.9.0
+requests>=2.31.0
+
+# File handling
+python-multipart>=0.0.7
+pillow>=10.0.0
+
+# GUI dependencies for containerized environment
+pycairo>=1.24.0
+pygobject>=3.44.0
+screeninfo>=0.8.1
+
+# Development and type checking
+mypy>=1.5.0
+
+# Compatibility
+attrdict>=2.0.1
+pathlib2>=2.3.7

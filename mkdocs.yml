@@ -1,0 +1,5 @@
+site_name: StudentDataGUI
+site_url: https://mrhunsaker.github.io/StudentDataGUI/
+repo_url: https://github.com/mrhunsaker/StudentDataGUI
+theme:
+  name: catppuccin

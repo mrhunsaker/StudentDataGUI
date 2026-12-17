@@ -80,3 +80,10 @@ See the [repository README](https://github.com/mrhunsaker/StudentDataGUI/blob/ma
 - [Feature guide](feature-guide.md) — page modules, common persistence pattern, artifacts, and data handling.
 - [Application source](https://github.com/mrhunsaker/StudentDataGUI/tree/main/StudentDataGUI)
 - [Database schema helpers](https://github.com/mrhunsaker/StudentDataGUI/blob/main/StudentDataGUI/appHelpers/sqlgenerate.py)
+
+
+## Feature and implementation guide
+
+- [Feature guide](feature-guide.md) — page modules, common persistence pattern, artifacts, and data handling.
+- [Application source](https://github.com/mrhunsaker/StudentDataGUI/tree/main/StudentDataGUI)
+- [Database schema helpers](https://github.com/mrhunsaker/StudentDataGUI/blob/main/StudentDataGUI/appHelpers/sqlgenerate.py)

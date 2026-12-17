@@ -1,10 +1,8 @@
 # StudentDataGUI
 
-StudentDataGUI is a browser-based graphical application for entering and managing student data. It uses NiceGUI and SQLite for local persistence and is packaged as a containerized application.
+StudentDataGUI is a browser-based application for entering and managing student instructional-progression, assessment, observation, and contact records. It uses NiceGUI and SQLite and is packaged as a containerized application.
 
 [Source repository](https://github.com/mrhunsaker/StudentDataGUI) · [Issue tracker](https://github.com/mrhunsaker/StudentDataGUI/issues)
-
-> **Privacy review required:** the repository contains a tracked `app_home/StudentDataFiles/` tree with student-oriented records. Determine whether any files contain real or identifiable education records before public distribution. See [deployment and privacy notes](deployment-operations.md).
 
 ## Quick start
 
@@ -27,12 +25,13 @@ The tracked Compose file selects `Dockerfile.podman`. The README refers to a `st
 ## Documentation
 
 - [Feature guide](feature-guide.md) — page modules, persistence patterns, generated artifacts, and data handling.
+- [Roster, database, and generated-record lifecycle](roster-and-data-lifecycle.md) — roster format and lookup order, runtime paths, artifact layout, backups, and release checks.
 - [Deployment and operations](deployment-operations.md) — requirements, container lifecycle, port mapping, backups, diagnostics, and privacy.
 - [Application source](https://github.com/mrhunsaker/StudentDataGUI/tree/main/StudentDataGUI)
 - [Database schema helpers](https://github.com/mrhunsaker/StudentDataGUI/blob/main/StudentDataGUI/appHelpers/sqlgenerate.py)
 
-## Data and security
+## Data protection
 
-The `app_home` directory is bind-mounted into the container and persists across image rebuilds. Back it up before upgrades or cleanup. Restrict access to the application and its data directory; the default Compose configuration does not provide authentication, TLS termination, or institutional access controls.
+Student names, educational records, assessment results, observations, and session notes are sensitive information. The application stores its runtime database and generated artifacts under `APP_HOME`; the supplied Compose file maps that to host `./app_home`. Restrict access to the application and data directory. The default Compose configuration does not provide authentication, TLS termination, or institutional access controls.
 
-See the [repository README](https://github.com/mrhunsaker/StudentDataGUI/blob/main/README.md) for additional project context.
+**Release review is still required:** the current tracked tree contains two roster JSON files with 115 string entries each and a Python roster fallback. Their values are not reproduced in the documentation. Confirm that all tracked entries are synthetic and approved for publication, and review Git history before treating the repository as free of education records. See [Roster and data lifecycle](roster-and-data-lifecycle.md).

@@ -6,42 +6,25 @@ StudentDataGUI is a browser-based graphical application for entering and managin
 
 ## Quick start
 
-Podman is the recommended container runtime; Docker Compose is also supported. Install Podman and its Compose integration for your operating system, clone or download the repository, then run from the project directory:
+Podman Compose is the documented recommended runtime. From the repository root, build and start the application:
 
 ```bash
-chmod +x start.sh
-./start.sh start
+podman compose -f compose.yaml build --no-cache
+podman compose -f compose.yaml up -d
+podman compose -f compose.yaml logs -f
 ```
 
-When the container is ready, open [http://localhost:8080](http://localhost:8080).
-
-The startup script is the preferred entry point because it wraps the project's container lifecycle. Available operations documented by the project include:
+Open [http://localhost:8080](http://localhost:8080) after the container starts. Stop the service with:
 
 ```bash
-./start.sh start
-./start.sh logs
-./start.sh status
-./start.sh clean
+podman compose -f compose.yaml down
 ```
 
-To stop the application, use the stop operation supported by the script or bring the Compose project down:
-
-```bash
-podman compose down
-```
-
-For Docker, use the same project startup script where possible, or the Docker Compose equivalents.
+For Docker, use the equivalent `docker compose` commands after checking the Dockerfile selection in `compose.yaml`. The repository README also refers to a `start.sh` wrapper, but no `start.sh` file is present in the current repository tree; use the Compose commands above unless that script is added.
 
 ## Configuration and data
 
-The application listens on port 8080 by default. If that port is already occupied, set a different NiceGUI port before starting:
-
-```bash
-export NICEGUI_PORT=8081
-./start.sh start
-```
-
-In PowerShell, use `$env:NICEGUI_PORT = "8081"` before running the script.
+The application listens on port 8080 by default. If that port is already occupied, update the host/container port mapping and the `NICEGUI_PORT` environment setting in `compose.yaml` together.
 
 Persistent application data is stored in the `app_home` directory at the project root and is mounted into the container. Treat this directory as application data: back it up before upgrades, migrations, or cleanup operations. Do not delete it when you only intend to rebuild the container image.
 

@@ -14,11 +14,14 @@ nav:
   - Technical reference:
       - Architecture and runtime flows: architecture.md
       - Data model and persistence: data-model.md
+      - Artifact format reference: artifact-format-reference.md
       - Roster and data lifecycle: roster-and-data-lifecycle.md
+      - Runtime configuration: configuration-reference.md
   - Operations:
       - Deployment and operations: deployment-operations.md
       - Troubleshooting: troubleshooting.md
       - Security, privacy, and accessibility: security-privacy-accessibility.md
+      - Accessibility test plan: accessibility-test-plan.md
       - Release checklist: release-and-operations-checklist.md
   - Development:
       - Development and testing: development-and-testing.md

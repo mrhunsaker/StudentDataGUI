@@ -8,11 +8,23 @@ import json
 
 import pytest
 
-from StudentDataGUI.appHelpers.artifacts import (
-    normalize_part_scores,
-    sanitize_student_name,
-    write_session_artifacts,
+import importlib.util
+from pathlib import Path
+
+ARTIFACTS_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "StudentDataGUI"
+    / "appHelpers"
+    / "artifacts.py"
 )
+SPEC = importlib.util.spec_from_file_location("artifacts_under_test", ARTIFACTS_PATH)
+ARTIFACTS = importlib.util.module_from_spec(SPEC)
+assert SPEC is not None and SPEC.loader is not None
+SPEC.loader.exec_module(ARTIFACTS)
+
+normalize_part_scores = ARTIFACTS.normalize_part_scores
+sanitize_student_name = ARTIFACTS.sanitize_student_name
+write_session_artifacts = ARTIFACTS.write_session_artifacts
 
 
 def test_sanitize_student_name_normalizes_whitespace_and_reserved_characters():

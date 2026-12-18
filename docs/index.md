@@ -1,37 +1,56 @@
-# StudentDataGUI
+# StudentDataGUI documentation
 
-StudentDataGUI is a browser-based application for entering and managing student instructional-progression, assessment, observation, and contact records. It uses NiceGUI and SQLite and is packaged as a containerized application.
+StudentDataGUI is a Python/NiceGUI application for capturing and reviewing instructional progression, assessment, observation, contact-log, and session-note records. SQLite stores structured records; CSV/JSON artifacts may be written beneath `APP_HOME`.
 
-[Source repository](https://github.com/mrhunsaker/StudentDataGUI) · [Issue tracker](https://github.com/mrhunsaker/StudentDataGUI/issues)
+## Start here
+
+- **New users:** [User workflows and feature reference](user-workflows.md)
+- **Administrators:** [Deployment and operations](deployment-operations.md)
+- **Developers:** [Architecture](architecture.md) and [development/testing](development-and-testing.md)
+- **Data stewards:** [Data model](data-model.md), [roster lifecycle](roster-and-data-lifecycle.md), and [security/privacy/accessibility](security-privacy-accessibility.md)
 
 ## Quick start
 
-From the repository root, build and start the Podman Compose service:
+The supported documented container path uses Podman Compose:
 
 ```bash
-podman compose -f compose.yaml build --no-cache
+podman compose -f compose.yaml build
 podman compose -f compose.yaml up -d
 podman compose -f compose.yaml logs -f student-data-gui
 ```
 
-Open [http://localhost:8080](http://localhost:8080). Stop the service with:
+Open [http://localhost:8080](http://localhost:8080). Stop with `podman compose -f compose.yaml down`.
 
-```bash
-podman compose -f compose.yaml down
-```
+The repository includes `start.sh` as a convenience wrapper. See [Deployment and operations](deployment-operations.md) for its commands and limitations.
 
-The tracked Compose file selects `Dockerfile.podman`. The README refers to a `start.sh` wrapper, but no such file is present in the current tree; use the Compose commands above.
+## Documentation map
 
-## Documentation
+### User guide
 
-- [Feature guide](feature-guide.md) — page modules, persistence patterns, generated artifacts, and data handling.
-- [Roster, database, and generated-record lifecycle](roster-and-data-lifecycle.md) — roster format and lookup order, runtime paths, artifact layout, backups, and release checks.
-- [Deployment and operations](deployment-operations.md) — requirements, container lifecycle, port mapping, backups, diagnostics, and privacy.
-- [Application source](https://github.com/mrhunsaker/StudentDataGUI/tree/main/StudentDataGUI)
-- [Database schema helpers](https://github.com/mrhunsaker/StudentDataGUI/blob/main/StudentDataGUI/appHelpers/sqlgenerate.py)
+- [User workflows and feature reference](user-workflows.md) — what each page records and how staff use it.
+- [Feature implementation notes](feature-guide.md) — page modules, shared helpers, and implementation patterns.
+- [Instructional materials library](materials-library.md) — bundled resources, external links, and redistribution considerations.
 
-## Data protection
+### Technical reference
 
-Student names, educational records, assessment results, observations, and session notes are sensitive information. The application stores its runtime database and generated artifacts under `APP_HOME`; the supplied Compose file maps that to host `./app_home`. Restrict access to the application and data directory. The default Compose configuration does not provide authentication, TLS termination, or institutional access controls.
+- [Architecture and runtime flows](architecture.md) — startup sequence, page routing, request/data flow, and component responsibilities.
+- [Data model and persistence](data-model.md) — entity relationships, table definitions, session write sequence, and schema evolution.
+- [Roster and data lifecycle](roster-and-data-lifecycle.md) — roster lookup, database and export paths, backups, and release review.
 
-The current tracked tree has no runtime-path `students.json` roster. The remaining `json_Files/students.json.txt` file is a Disney-character text placeholder, not a JSON file consumed by the roster loader. Supply operational roster data only through a protected runtime location, and review Git history, branches, tags, and releases before public distribution. See [Roster and data lifecycle](roster-and-data-lifecycle.md).
+### Operations and governance
+
+- [Deployment and operations](deployment-operations.md) — container requirements, startup, ports, persistent storage, and diagnostics.
+- [Troubleshooting](troubleshooting.md) — common failures and safe recovery.
+- [Security, privacy, and accessibility](security-privacy-accessibility.md) — deployment boundary, data minimization, and validation guidance.
+- [Release and operations checklist](release-and-operations-checklist.md) — pre-deployment, backup, validation, and rollback checks.
+
+### Development
+
+- [Development and testing](development-and-testing.md) — environment setup, pytest, feature development, and quality gates.
+- [Local documentation preview](local-preview.md) — preview and build the documentation site.
+
+## Data protection notice
+
+Student names, contact details, assessment results, observations, and session notes can be sensitive education records. The default Compose setup does not provide authentication, role-based authorization, or TLS termination. Restrict access to the application and `APP_HOME`, protect backups, and follow applicable institutional policies.
+
+The tracked `json_Files/students.json.txt` file is a Disney-character text placeholder, not a JSON roster input. Operational roster data must be supplied through a protected runtime location and kept out of source control.

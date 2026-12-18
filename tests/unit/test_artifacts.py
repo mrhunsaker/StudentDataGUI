@@ -108,3 +108,17 @@ def test_writer_rejects_unknown_layout(tmp_path):
             part_scores={"P1": 1},
             layout="diagonal",
         )
+
+
+def test_writer_falls_back_when_posix_file_locking_is_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setattr(ARTIFACTS, "_HAVE_FCNTL", False)
+    result = write_session_artifacts(
+        base_dir=tmp_path,
+        student_name="Synthetic Student",
+        date_val="2026-05-01",
+        part_scores={"P1": 2},
+        prefix="Fallback",
+        layout="horizontal",
+        include_json=False,
+    )
+    assert Path(result["csv_path"]).is_file()

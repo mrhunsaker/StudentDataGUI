@@ -190,7 +190,7 @@ def _locked_file(path: Path, mode: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     f = open(path, mode, newline="", encoding="utf-8")
     try:
-        if _HAVE_FCNTL and "w" in mode or "a" in mode:
+        if _HAVE_FCNTL and ("w" in mode or "a" in mode):
             try:
                 fcntl.flock(f.fileno(), fcntl.LOCK_EX)
             except Exception:

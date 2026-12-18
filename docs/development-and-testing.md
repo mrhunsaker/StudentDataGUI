@@ -143,3 +143,18 @@ Before merging documentation:
 - Document score ranges and units.
 - Verify keyboard and screen-reader interaction.
 - Update documentation when routes, schema, storage paths, dependencies, or deployment behavior change.
+
+
+## Automated test workflow
+
+The `.github/workflows/tests.yml` workflow runs on pushes and pull requests targeting `main`. It installs the lightweight pytest runner, executes the isolated artifact-helper regression tests, and compiles the application Python source to catch syntax errors. The first test slice deliberately targets the standard-library-only artifact module so it does not need a production database, live roster, GUI display server, or student data.
+
+Run the same checks locally:
+
+```bash
+python -m pip install pytest
+python -m pytest
+python -m compileall -q StudentDataGUI
+```
+
+The older `tests/test_minimal.py` and `tests/test_container.py` files remain manual environment diagnostics; their functions have been renamed so pytest does not mistake boolean-returning diagnostic routines for assertion-based tests. The page-specific modules under `StudentDataGUI/test/` are retained as legacy tests but are not yet part of the automated gate. They need fixture and database isolation work before they can be promoted to required CI checks.

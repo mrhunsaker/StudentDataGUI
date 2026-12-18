@@ -10,7 +10,7 @@ import os
 import traceback
 from pathlib import Path
 
-def test_imports():
+def diagnostic_imports():
     """Test if all required modules can be imported."""
     print("Testing Python imports...")
 
@@ -85,7 +85,7 @@ def test_imports():
 
     return True
 
-def test_directories():
+def diagnostic_directories():
     """Test if necessary directories exist and are writable."""
     print("\nTesting directory structure...")
 
@@ -100,9 +100,9 @@ def test_directories():
         try:
             Path(directory).mkdir(parents=True, exist_ok=True)
             # Test write permissions
-            test_file = Path(directory) / "test_write.tmp"
-            test_file.write_text("test")
-            test_file.unlink()
+            diagnostic_file = Path(directory) / "diagnostic_write.tmp"
+            diagnostic_file.write_text("test")
+            diagnostic_file.unlink()
             print(f"✓ {directory} - exists and writable")
         except Exception as e:
             print(f"✗ {directory} - error: {e}")
@@ -110,7 +110,7 @@ def test_directories():
 
     return True
 
-def test_environment():
+def diagnostic_environment():
     """Test environment variables."""
     print("\nTesting environment variables...")
 
@@ -131,7 +131,7 @@ def test_environment():
 
     return True
 
-def test_application_structure():
+def diagnostic_application_structure():
     """Test if application files are in place."""
     print("\nTesting application structure...")
 
@@ -158,7 +158,7 @@ def test_application_structure():
 
     return True
 
-def test_route_configuration():
+def diagnostic_route_configuration():
     """Test if application routes are properly configured."""
     print("\nTesting route configuration...")
 
@@ -230,7 +230,7 @@ def test_route_configuration():
         print(f"✗ Route configuration test failed: {e}")
         return False
 
-def test_network():
+def diagnostic_network():
     """Test network connectivity for health checks."""
     print("\nTesting network setup...")
 
@@ -246,7 +246,7 @@ def test_network():
 
     return True
 
-def test_database():
+def diagnostic_database():
     """Test database functionality."""
     print("\nTesting database functionality...")
 
@@ -267,7 +267,7 @@ def test_database():
         """)
 
         # Insert test data
-        cursor.execute("INSERT INTO test (name) VALUES (?)", ("test_entry",))
+        cursor.execute("INSERT INTO test (name) VALUES (?)", ("diagnostic_entry",))
         conn.commit()
 
         # Query test data
@@ -297,29 +297,29 @@ def main():
     print("=" * 60)
 
     tests = [
-        ("Import Tests", test_imports),
-        ("Directory Tests", test_directories),
-        ("Environment Tests", test_environment),
-        ("Application Structure Tests", test_application_structure),
-        ("Route Configuration Tests", test_route_configuration),
-        ("Network Tests", test_network),
-        ("Database Tests", test_database),
+        ("Import Tests", diagnostic_imports),
+        ("Directory Tests", diagnostic_directories),
+        ("Environment Tests", diagnostic_environment),
+        ("Application Structure Tests", diagnostic_application_structure),
+        ("Route Configuration Tests", diagnostic_route_configuration),
+        ("Network Tests", diagnostic_network),
+        ("Database Tests", diagnostic_database),
     ]
 
     passed = 0
     total = len(tests)
 
-    for test_name, test_func in tests:
-        print(f"\n{test_name}:")
+    for diagnostic_name, diagnostic_func in tests:
+        print(f"\n{diagnostic_name}:")
         print("-" * 40)
         try:
-            if test_func():
+            if diagnostic_func():
                 passed += 1
-                print(f"✓ {test_name} PASSED")
+                print(f"✓ {diagnostic_name} PASSED")
             else:
-                print(f"✗ {test_name} FAILED")
+                print(f"✗ {diagnostic_name} FAILED")
         except Exception as e:
-            print(f"✗ {test_name} ERROR: {e}")
+            print(f"✗ {diagnostic_name} ERROR: {e}")
             traceback.print_exc()
 
     print("\n" + "=" * 60)

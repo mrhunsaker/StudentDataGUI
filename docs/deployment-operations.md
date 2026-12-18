@@ -1,67 +1,131 @@
 # Deployment and operations
 
-This guide describes the container configuration currently tracked in the repository. The Compose service is named `student-data-gui`; it builds from `Dockerfile.podman`, exposes the NiceGUI service on container port 8080, and bind-mounts `./app_home` to `/app/home`.
+## Deployment model
+
+The documented deployment uses Podman Compose. The service builds from `Dockerfile.podman`, starts the package with `python -m StudentDataGUI`, publishes port 8080, and persists `APP_HOME` through a host bind mount.
+
+```mermaid
+flowchart TD
+    A[Host: Podman Compose] --> B[Build Dockerfile.podman]
+    B --> C[Container: student-data-gui]
+    C --> D[Python virtual environment]
+    D --> E[python -m StudentDataGUI]
+    E --> F[NiceGUI on 0.0.0.0:8080]
+    G[Host ./app_home] <-->|bind mount| H[Container /app/home]
+    E --> H
+    I[Host browser] -->|localhost:8080| F
+```
+
+The container is a deployment convenience, not a complete production security boundary. The application itself does not implement user authentication or role-based access controls.
 
 ## Requirements
 
-- Podman with its Compose provider installed.
-- A host with enough disk space for the container image and persistent application data.
-- A trusted local machine or network. The current Compose file publishes the application port on the host; it does not configure authentication or TLS.
+- Podman.
+- A working Podman Compose provider (for example, `podman-compose`).
+- Linux host support for the configured SELinux bind-mount label where applicable.
+- Sufficient storage for the image, SQLite database, logs, and generated exports.
+- A trusted host/network or a separately configured access-control layer.
 
-## Start and stop
+## Build and start
 
-Run these commands from the repository root:
+From the repository root:
 
 ```bash
-podman compose -f compose.yaml build --no-cache
+podman compose -f compose.yaml build
 podman compose -f compose.yaml up -d
 podman compose -f compose.yaml ps
 podman compose -f compose.yaml logs -f student-data-gui
 ```
 
-Open `http://localhost:8080` on the host running the container.
+Open [http://localhost:8080](http://localhost:8080) on the host running the container.
 
-Stop the service without deleting persistent data:
+Stop the service while preserving the bind-mounted host directory:
 
 ```bash
 podman compose -f compose.yaml down
 ```
 
-A rebuild replaces the image, not the bind-mounted `app_home` directory. Do not remove that directory when performing a routine rebuild.
+The repository also provides a convenience script. It prefers Podman if both Podman and Docker are installed:
 
-## Port configuration
+```bash
+./start.sh start -b -d
+./start.sh status
+./start.sh logs
+./start.sh stop
+```
 
-The Compose mapping is `8080:8080` (host port : container port), and the application listens on container port 8080 via `NICEGUI_PORT=8080`.
+The script supports `start`, `stop`, `restart`, `logs`, `status`, and `clean`. Its `-p/--port` option is parsed but is not wired into the Compose port mapping in the current script. Change the host-side Compose port mapping manually if needed. The current Compose file selects `Dockerfile.podman`; Docker is not the verified deployment path even though the wrapper contains engine detection.
 
-If host port 8080 is already in use, change only the left side of the mapping, for example:
+## Configuration reference
+
+The checked-in `compose.yaml` defines:
+
+| Setting | Value | Purpose |
+|---|---|---|
+| Compose service | `student-data-gui` | Application service name. |
+| Container name | `student-data-gui` | Fixed container name. |
+| Build file | `Dockerfile.podman` | Container image recipe. |
+| Port mapping | `8080:8080` | Host port 8080 to container port 8080. |
+| `NICEGUI_HOST` | `0.0.0.0` | Listen on all container interfaces. |
+| `NICEGUI_PORT` | `8080` | NiceGUI listen port. |
+| `APP_HOME` | `/app/home` | Persistent application data root. |
+| `HOME` | `/app/home` | Home directory used by runtime libraries. |
+| `MPLCONFIGDIR` | `/app/home/.matplotlib` | Matplotlib cache/config directory. |
+| `XDG_RUNTIME_DIR` | `/app/home/.runtime` | Runtime cache directory. |
+| Volume | `./app_home:/app/home:Z` | Host persistence and SELinux relabeling. |
+| Restart policy | `unless-stopped` | Restart behavior after container exit. |
+| Health check | HTTP request to `localhost:8080` | Basic process/HTTP readiness check. |
+
+The health check only verifies that an HTTP request can be made. It does not validate database integrity, authentication, record correctness, or full feature behavior.
+
+## Port changes
+
+The current application listens on container port 8080. To use a different host port, change the left side of the Compose mapping:
 
 ```yaml
 ports:
   - "8081:8080"
 ```
 
-Then open `http://localhost:8081`. Keep the container port, `NICEGUI_PORT`, and the health-check URL aligned unless you are deliberately changing the application's internal listening port.
+Then browse to `http://localhost:8081`. Do not change the right-hand container port unless you also change `NICEGUI_PORT` and the health-check URL.
 
-## Persistent data and backups
+## Persistent storage
 
-The volume mapping `./app_home:/app/home:Z` persists application data outside the container. The `:Z` suffix requests a private SELinux label for the bind mount; retain it on SELinux-enforcing Podman hosts unless you have a deliberate alternative labeling strategy.
+The bind mount maps host `./app_home` to container `/app/home`. Expected paths include:
 
-The application helper resolves `APP_HOME` from the environment and creates:
+```text
+app_home/
+├── StudentDatabase/
+│   ├── students20252026.db
+│   └── errorLogs/
+└── StudentDataFiles/
+    └── <sanitized-student-name>/
+        ├── <feature>SkillsProgression.csv
+        └── <feature>_<timestamp>.json
+```
 
-- `APP_HOME/StudentDatabase/students20252026.db` — SQLite database.
-- `APP_HOME/StudentDataFiles/` — generated per-student CSV/JSON artifacts.
+The database is `APP_HOME/StudentDatabase/students20252026.db`. Logs are stored under `APP_HOME/StudentDatabase/errorLogs/`. Generated session artifacts are stored under `APP_HOME/StudentDataFiles/`.
 
-With the supplied Compose configuration, both paths are under host `./app_home/`. Back up the entire directory, not just the database.
+Back up the entire `app_home/` directory. Stop the application before a consistent filesystem/database backup. Protect backups with access controls and encryption appropriate to the data.
 
-Before an upgrade, migration, or cleanup:
+## Upgrade procedure
 
-1. Stop the service with `podman compose -f compose.yaml down`.
-2. Make a protected backup of `app_home/`.
-3. Confirm the backup contains the database and required generated artifacts.
-4. Rebuild/start the service.
-5. Verify expected records are available before deleting the backup.
+1. Review the release and identify dependency or schema changes.
+2. Stop the running service.
+3. Back up `app_home/`.
+4. Build the new image.
+5. Start the service.
+6. Inspect health status and logs.
+7. Open the application and verify representative feature routes.
+8. Verify expected records remain available.
+9. Test an approved synthetic save/retrieval workflow.
+10. Retain the backup until the upgrade is accepted.
 
-Do not publish backups or use real student records in issue attachments, screenshots, fixtures, or public examples. Student names, assessment results, observations, and notes may be protected education records.
+The schema initializer does not migrate an existing database. If the schema changes, apply a separately designed and tested migration before relying on the upgraded application.
+
+## Convenience-script caution
+
+The current `start.sh clean` command calls Compose with `down -v --remove-orphans` and removes matching local images. It is not the normal stop/restart command. Do not use it as a first-line troubleshooting action when preserving data is important. The script's `create_directories` helper also creates legacy `data/`, `database/`, and `logs/` directories; the application data path is governed by `APP_HOME`.
 
 ## Diagnostics
 
@@ -71,15 +135,8 @@ podman compose -f compose.yaml logs --tail=200 student-data-gui
 podman inspect student-data-gui
 ```
 
-- **Container exits during startup:** inspect service logs for Python import, dependency, or database initialization errors.
-- **Host port is unavailable:** check for another process using port 8080 or remap the host port as described above.
-- **Permission or SELinux errors:** check ownership and access permissions on `app_home/`; do not apply broad recursive permission changes without understanding which process needs access.
-- **Health check fails:** verify the application is listening on container port 8080 and inspect startup logs.
+For a safe troubleshooting sequence, see [Troubleshooting](troubleshooting.md).
 
-## Current repository caveats
+## Security boundary
 
-The tracked `compose.yaml` explicitly selects `Dockerfile.podman`. Use the Podman Compose commands above as the documented path. The README mentions a `start.sh` wrapper, but that script is not present in the current tree; do not rely on commands such as `./start.sh status` or `./start.sh logs` unless the wrapper is added.
-
-The current tree does not contain a tracked `app_home/StudentDataFiles/` export directory or a runtime-path `students.json` roster. The repository contains `json_Files/students.json.txt`, a Disney-character text placeholder that is not a JSON input path used by the roster loader. Operational roster data should be supplied only through a protected runtime location. Review Git history before concluding that deleted files are absent from all repository history. See [Roster and data lifecycle](roster-and-data-lifecycle.md).
-
-The default Compose configuration does not provide authentication, TLS termination, or institutional access controls. Do not expose it directly to an untrusted network or treat the container setup as evidence of institutional compliance.
+The default configuration does not supply TLS termination, authentication, role-based authorization, or institutional access controls. Restrict network access at the host/firewall or institutional gateway. If remote access is required, deploy behind an approved reverse proxy or access gateway that provides TLS and identity controls. See [Security, privacy, and accessibility](security-privacy-accessibility.md).

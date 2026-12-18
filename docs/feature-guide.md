@@ -1,48 +1,87 @@
-# Feature guide and application organization
+# Feature architecture and implementation guide
 
-StudentDataGUI is a NiceGUI application organized into page modules. Each page implements a particular instructional assessment, skill progression, observation, or record-keeping workflow. The page entry points are registered by the application and share local SQLite storage and helper utilities.
+## Page organization
 
-## Feature areas
+Feature pages live in `StudentDataGUI/appPages/`. Route registration is centralized in `StudentDataGUI/main.py`; navigation is defined in `StudentDataGUI/appTheming/menu.py`; shared layout, branding, and fonts are managed by `StudentDataGUI/appTheming/theme.py`.
 
-| Page module | Purpose indicated by implementation |
-|---|---|
-| `homepage.py` | Landing page and application navigation. |
-| `abacus.py` | Abacus skill progression sessions and part-level results. |
-| `braille.py` | Braille skill progression sessions and part-level results. |
-| `braillenote.py` | BrailleNote skill progression. |
-| `cvi.py` | Cortical/cerebral visual impairment (CVI) assessment/progression records. |
-| `digitalliteracy.py` | Digital literacy skill progression. |
-| `ios.py` | iOS/device skill progression. |
-| `keyboarding.py` | Keyboarding practice records, including program/topic, speed, and accuracy. |
-| `screenreader.py` | Screen-reader skill progression. |
-| `observations.py` | Dated observation sessions and associated notes. |
-| `contactlog.py` | Contact-log sessions and structured results. |
-| `sessionnotes.py` | Session notes and trial-level records. |
-| `InstructionalMaterials.py` | Access to the instructional materials bundled with the project. |
+The application currently exposes these page modules:
 
-Exact assessment items and scoring scales are defined in the application code and configured data; they are not interchangeable across page types. Use each page's own prompts and scoring labels.
+| Module | Feature | Route |
+|---|---|---|
+| `homepage.py` | Home and navigation landing page | `/` |
+| `abacus.py` | Abacus skills progression | `/abacus_skills_ui` |
+| `braille.py` | Braille skills progression | `/braille_skills_ui` |
+| `braillenote.py` | BrailleNote Touch Plus skills | `/braillenote_skills_ui` |
+| `contactlog.py` | Guardian/family contact records | `/contactlog_ui` |
+| `cvi.py` | CVI progression | `/cvi_skills_ui` |
+| `digitalliteracy.py` | Digital literacy skills | `/digitalliteracy_skills_ui` |
+| `ios.py` | iOS/iPadOS skills | `/ios_skills_ui` |
+| `keyboarding.py` | Keyboarding speed and accuracy | `/keyboarding_skills_ui` |
+| `observations.py` | Dated observation notes | `/observations_ui` |
+| `screenreader.py` | Screen-reader skills | `/screenreader_skills_ui` |
+| `sessionnotes.py` | Session notes and trial-based records | `/sessionnotes_ui` |
+| `InstructionalMaterials.py` | Resource library | `/instructionalmaterials` |
 
-## Common data workflow
+For end-user instructions and feature-specific fields, see [User workflows](user-workflows.md).
 
-Many progression pages follow a shared persistence pattern:
+## Shared persistence pattern
 
-1. Open or create a student record.
-2. Resolve the corresponding progress type (for example, Braille or CVI).
-3. Create a dated session, optionally with notes.
-4. Record results for the assessment parts shown by that page.
-5. Query prior sessions for the selected student and progress type.
-6. Review the generated table/visualization and any exported artifacts.
+Most progression modules implement a similar set of operations:
 
-The page modules use helper functions such as `get_or_create_student()`, `get_progress_type_id()`, `create_*_session()`, `insert_*_results()`, and `fetch_*_data_for_student()`. These are implementation functions, not a stable external API.
+- `get_connection()` opens a SQLite connection.
+- `get_or_create_student()` resolves a student row.
+- `get_progress_type_id()` resolves a progress-type catalog entry.
+- A page-specific `get_*_parts()` function resolves assessment part codes.
+- A `create_*_session()` function inserts a dated session.
+- An `insert_*_results()` function writes score rows.
+- A `fetch_*_data_for_student()` function retrieves history for display or plotting.
 
-## Storage and generated artifacts
+The database schema and relationship diagram are documented in [Data model and persistence](data-model.md). These helper names are implementation details, not a stable external API.
 
-The application uses SQLite, with its database path provided by the shared `dataBasePath` helper. Session artifact generation is centralized in `appHelpers/artifacts.py`; that module normalizes part scores and writes CSV/JSON snapshots. The application also includes SQL schema/setup helpers in `appHelpers/sqlgenerate.py`.
+## Assessment-part pages
 
-Back up the persistent application data directory before upgrades, migration, or cleanup. Verify the generated CSV/JSON contents and destination paths before sharing or importing them elsewhere.
+Abacus, Braille, BrailleNote, CVI, Digital Literacy, iOS/iPadOS, and Screen Reader pages use an assessment-part model. The page defines or retrieves part codes, presents numeric inputs, and stores scores against a session. Several pages constrain values to a 0–3 range; verify the current page implementation before interpreting the scale. A numeric range alone does not define the educational meaning of each value.
 
-## Privacy and deployment
+Some pages also call `write_session_artifacts()` from `appHelpers/artifacts.py`. That helper writes per-student CSV output and optional timestamped JSON snapshots. It is not used by every feature page.
 
-Student names, educational records, assessment results, and session notes are sensitive education records. Use only appropriately authorized data, restrict network access to the application, protect the mounted data directory and backups, and follow applicable school/district privacy and retention requirements. Do not use real student information in screenshots, public issue reports, sample files, or test fixtures.
+## Specialized data models
 
-Before deploying a public or shared instance, review the repository contents and history for any real student records or identifying data. The application documentation does not claim that the default local/container configuration by itself provides institutional compliance or multi-user access control.
+### Keyboarding
+
+Keyboarding records program, topic, typing speed in words per minute, and accuracy percentage in `KeyboardingResult`. Speed and accuracy are different measures and should remain separately labeled in exports and plots.
+
+### Contact log
+
+Contact log records communication metadata and free-text notes through a progress session and assessment-result structure. The current form includes contact method, contact response, general/specific topic, guardian/contact name, phone, email, and notes. Limit free-text content to information needed for the contact record.
+
+### Observations
+
+Observation records use a dated progress session with notes. The page provides a student-specific history view.
+
+### Session notes
+
+Session notes use `TrialResult` for individual task/lesson/session-labeled trial scores and `TrialSessionSummary` for optional median and summary notes. This is distinct from the assessment-part result model.
+
+## Artifact helper
+
+`appHelpers/artifacts.py` centralizes:
+
+1. Filesystem-safe directory-name normalization.
+2. Part-score normalization from integers or `(part_id, score)` pairs.
+3. Horizontal CSV output (one row per session, one column per part code).
+4. Vertical CSV output (one row per part score).
+5. Timestamped JSON snapshots with `schema_version: 1`.
+
+Artifacts are derivatives of the database records. They are not written in the same transaction as SQLite, and a sanitized directory name is not anonymization. See [Roster and data lifecycle](roster-and-data-lifecycle.md).
+
+## Theming and accessibility
+
+`appTheming/theme.py` provides the shared frame and reusable card helper. `menu.py` defines the navigation menu. Atkinson Hyperlegible and JetBrains Mono font assets are included. Some forms associate validation messages with inputs using `aria-describedby` and stable IDs; test the rendered experience with keyboard navigation and screen readers rather than assuming every page is equally accessible.
+
+## Visual-scan assets
+
+The `StudentDataGUI/visualScan/` directory contains a visual-scan heat-map JavaScript implementation and sample field-map HTML pages. The current main route registry does not expose a dedicated visual-scan page. Treat these files as supporting assets unless a feature route is added and documented.
+
+## Instructional materials
+
+The resource page is implemented in `appPages/InstructionalMaterials.py`. It links to local bundled assets and to the separate Materials repository. See [Instructional materials library](materials-library.md) for resource organization and licensing cautions.

@@ -97,8 +97,8 @@ If sensitive data is accidentally committed or exposed:
 2. Notify the responsible institutional privacy/security contact.
 3. Follow the organization's incident response and notification policy.
 4. Remove the exposed data from active branches and releases.
-5. Review Git history, forks, caches, Actions artifacts, Pages deployments, and downloaded copies. A new branch or rewritten history does not automatically revoke copies already fetched by others.
+5. Review all repository refs, forks, caches, Actions artifacts, Pages deployments, and downloaded copies. The current `main` branch was reset to a new root commit; that rewrite removes the old commit ancestry from the current branch but cannot revoke external copies already fetched by others.
 6. Rotate credentials if any were included.
 7. Document remediation and verify that new test fixtures are synthetic.
 
-Before a public release, review current files, Git history available to the repository, branches, tags, releases, package artifacts, and documentation outputs. Do not state that history is clean based only on the current working tree.
+The current visible branch history begins at a parentless `Initial commit`, and the current branch tree contains no runtime roster JSON. Continue to review newly added files and generated artifacts before release.

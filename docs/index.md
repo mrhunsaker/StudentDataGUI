@@ -35,13 +35,16 @@ The repository includes `start.sh` as a convenience wrapper. See [Deployment and
 
 - [Architecture and runtime flows](architecture.md) — startup sequence, page routing, request/data flow, and component responsibilities.
 - [Data model and persistence](data-model.md) — entity relationships, table definitions, session write sequence, and schema evolution.
+- [Artifact format reference](artifact-format-reference.md) — CSV layouts, JSON snapshot fields, naming, and consistency limitations.
 - [Roster and data lifecycle](roster-and-data-lifecycle.md) — roster lookup, database and export paths, backups, and release review.
+- [Runtime configuration](configuration-reference.md) — environment variables, application paths, and local/container settings.
 
 ### Operations and governance
 
 - [Deployment and operations](deployment-operations.md) — container requirements, startup, ports, persistent storage, and diagnostics.
 - [Troubleshooting](troubleshooting.md) — common failures and safe recovery.
 - [Security, privacy, and accessibility](security-privacy-accessibility.md) — deployment boundary, data minimization, and validation guidance.
+- [Accessibility test plan](accessibility-test-plan.md) — repeatable keyboard and screen-reader checks.
 - [Release and operations checklist](release-and-operations-checklist.md) — pre-deployment, backup, validation, and rollback checks.
 
 ### Development

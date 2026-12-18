@@ -22,6 +22,7 @@ nav:
       - Troubleshooting: troubleshooting.md
       - Security, privacy, and accessibility: security-privacy-accessibility.md
       - Accessibility test plan: accessibility-test-plan.md
+      - Known implementation limitations: known-limitations.md
       - Release checklist: release-and-operations-checklist.md
   - Development:
       - Development and testing: development-and-testing.md

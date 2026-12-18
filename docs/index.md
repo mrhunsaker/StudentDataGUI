@@ -45,6 +45,7 @@ The repository includes `start.sh` as a convenience wrapper. See [Deployment and
 - [Troubleshooting](troubleshooting.md) — common failures and safe recovery.
 - [Security, privacy, and accessibility](security-privacy-accessibility.md) — deployment boundary, data minimization, and validation guidance.
 - [Accessibility test plan](accessibility-test-plan.md) — repeatable keyboard and screen-reader checks.
+- [Known implementation limitations](known-limitations.md) — current gaps, operational caveats, and engineering priorities.
 - [Release and operations checklist](release-and-operations-checklist.md) — pre-deployment, backup, validation, and rollback checks.
 
 ### Development

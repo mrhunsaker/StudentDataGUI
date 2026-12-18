@@ -46,9 +46,9 @@ For container workflows, see [Deployment and operations](deployment-operations.m
 
 | Location | Purpose |
 |---|---|
-| `tests/` | Main pytest suite, including helper, schema, feature, minimal-startup, and container checks. |
-| `StudentDataGUI/test/` | Additional page-focused tests retained alongside the application package. |
-| `pytest.ini` | Pytest discovery/configuration. |
+| `tests/` | Default pytest discovery directory, containing helper, schema, feature, minimal-startup, and container-oriented test modules. |
+| `StudentDataGUI/test/` | Additional page-focused tests retained alongside the application package; these are outside the configured default `testpaths`. |
+| `pytest.ini` | Sets `testpaths = tests`; the current `python_paths` setting should be checked against the installed pytest version/configuration. |
 | `scripts/check_imports.py` | Import-check utility. |
 | `scripts/import_theme.py` | Theme-related import/setup utility. |
 
@@ -66,7 +66,9 @@ python -m pytest -q tests/test_sqlgenerate.py
 python -m pytest -q tests/test_abacus.py
 ```
 
-The exact test collection depends on the active pytest configuration and installed dependencies. A test passing in a local environment does not prove that the container image, browser interactions, deployment permissions, or production data handling are correct.
+The default `pytest.ini` discovery path is `tests/`; the additional `StudentDataGUI/test/` directory is not included by default. Some older diagnostic modules (notably `tests/test_minimal.py` and `tests/test_container.py`) use standalone-style functions that return booleans rather than consistently using pytest assertions. The container diagnostic also refers to legacy paths such as `/app/data` and older environment assumptions rather than the current `APP_HOME` layout, and its route checks predate centralized route registration. Treat these modules as diagnostics that need modernization, not as authoritative release gates. See [Known implementation limitations](known-limitations.md).
+
+The current `.github/workflows/` contains the documentation build/deploy workflow; it does not automatically run the application pytest suite. Run tests locally or add a separate test workflow before relying on automated CI as a code-quality gate. A test passing in a local environment does not prove that the container image, browser interactions, deployment permissions, or production data handling are correct.
 
 ## Recommended test layers
 

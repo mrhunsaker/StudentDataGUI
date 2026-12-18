@@ -19,7 +19,7 @@ If a roster is found outside the package-local location, the helper may copy it 
 
 The current tracked tree does not contain a runtime-path `students.json` roster. It contains `json_Files/students.json.txt`, a text placeholder containing Disney character names. Despite its filename, this is not a JSON file and is not one of the paths used by the roster loader. The application therefore has no committed class roster; provide operational roster data through a protected runtime location.
 
-**Do not commit a live class roster.** Names and other roster identifiers are personal information. Keep operational rosters in a protected application data directory, and use deliberately synthetic, minimal fixtures for tests and public examples. Before publishing this repository, review Git history, branches, tags, releases, and generated artifacts; deleting a file from the latest commit does not erase earlier versions.
+**Do not commit a live class roster.** Names and other roster identifiers are personal information. Keep operational rosters in a protected application data directory, and use deliberately synthetic, minimal fixtures for tests and public examples.
 
 The Python roster fallback in `StudentDataGUI/appHelpers/roster.py` contains generic/test-style entries. Keep fallback values clearly identified as test data and replace them with approved synthetic values if they are used in demonstrations or tests.
 
@@ -28,9 +28,10 @@ The Python roster fallback in `StudentDataGUI/appHelpers/roster.py` contains gen
 The application helper resolves `APP_HOME` from the `APP_HOME` environment variable, then `HOME`, then a fallback `app_home` directory adjacent to the project root. It creates the following persistent locations:
 
 - `APP_HOME/StudentDatabase/students20252026.db` — SQLite database.
+- `APP_HOME/StudentDatabase/errorLogs/` — dated application logs.
 - `APP_HOME/StudentDataFiles/` — generated per-student files and session artifacts.
 
-The tracked Compose configuration sets `APP_HOME=/app/home` and bind-mounts host `./app_home` to container `/app/home`. Therefore, when using the supplied Compose configuration, runtime records persist in the host repository's `app_home/` directory even though that directory is not part of the current tracked file tree.
+The tracked Compose configuration sets `APP_HOME=/app/home` and bind-mounts host `./app_home` to container `/app/home`. Therefore, when using the supplied Compose configuration, runtime records persist in the host repository's `app_home/` directory even though that directory is not part of the tracked source tree.
 
 ## Generated session artifacts
 
@@ -41,10 +42,10 @@ APP_HOME/
 └── StudentDataFiles/
     └── <sanitized-student-name>/
         ├── <assessment>SkillsProgression.csv
-        └── <assessment>SkillsProgression.json
+        └── <assessment>_<timestamp>.json
 ```
 
-The exact filename prefix and CSV layout depend on the assessment page. The helper supports horizontal session rows and vertical part-level rows. Vertical records can include a student identifier, date, assessment-part code, score, and notes. JSON snapshots may also be written when enabled by the calling page.
+The exact CSV layout depends on the assessment page. Horizontal CSV output has one row per session, with a date column and one column per assessment-part code. Vertical output has one row per part with student, date, code, score, and notes columns. JSON snapshots contain the student name, date, notes, part-score mapping, and `schema_version`.
 
 These files can contain names, assessment outcomes, observations, and free-text notes. Treat the SQLite database, roster, CSV/JSON artifacts, backups, logs, and screenshots as sensitive education records. Restrict filesystem and network access and apply the applicable school/district retention and deletion policies.
 
@@ -58,13 +59,14 @@ These files can contain names, assessment outcomes, observations, and free-text 
 
 A container image rebuild does not replace the bind-mounted application data. Do not delete `app_home/` during routine rebuilds.
 
-## Public-repository release checklist
+## Repository history and release review
 
-Before publishing or mirroring the repository:
+The maintainer reset the repository onto a new root commit after removing the name-bearing roster file. The currently visible `main` branch history begins at a parentless `Initial commit`; the previous name-bearing commit ancestry is not part of that current branch history. The current branch tree contains only the Disney-character `.txt` placeholder, not a runtime JSON roster.
+
+A history rewrite changes repository refs; it cannot recall copies that may already exist in external clones, forks, caches, downloads, or third-party backups. When handling a prior exposure, consider those copies under the applicable incident-response process. For future releases:
 
 - Keep `json_Files/students.json.txt` clearly marked as a Disney-character placeholder; it is a text fixture, not a runtime JSON roster input.
-- Keep the Python roster fallback clearly labeled as test data and review it and other fixtures for real names or identifiers.
-- Review Git history, branches, tags, releases, and generated documentation artifacts. Deleting a file from the latest commit does not erase earlier versions.
+- Keep the Python roster fallback clearly labeled as test data and review new fixtures for real names or identifiers.
 - Keep runtime databases, rosters, exports, backups, logs, and screenshots out of source control.
 - Use synthetic data for issue reports, tests, tutorials, and screenshots.
 - Do not describe the default container configuration as providing authentication, TLS termination, or institutional compliance; the current Compose service publishes the application on the host without those controls.

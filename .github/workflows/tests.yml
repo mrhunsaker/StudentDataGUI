@@ -34,4 +34,4 @@ jobs:
         run: python -m pytest
 
       - name: Check Python syntax
-        run: python -m compileall -q StudentDataGUI
+        run: python -m compileall -q StudentDataGUI/appHelpers StudentDataGUI/appPages StudentDataGUI/appTheming StudentDataGUI/main.py

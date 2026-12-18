@@ -1,276 +1,125 @@
 # StudentDataGUI
 
-StudentDataGUI is a user-friendly application for managing student data, designed to be easy to set up and use—even for those with little technical experience. It runs inside containers for maximum reliability and simplicity. This guide provides detailed, step-by-step instructions for building, running, and troubleshooting the application, with a focus on using **Podman** (recommended), and **Docker** as an alternative.
+StudentDataGUI is a Python/NiceGUI application for recording and reviewing instructional progression, assessment results, observations, contact logs, and session notes. It uses SQLite for structured records and can write CSV/JSON session artifacts beneath a configurable application data directory.
 
----
+The project is intended for educators and teams working with students who are blind or have low vision. It includes feature pages for Abacus, Braille, BrailleNote, CVI progression, digital literacy, iOS/iPadOS, keyboarding, screen-reader skills, observations, contact logs, and session notes.
 
-## Table of Contents
+> **Data protection:** the application can store sensitive education records. The default container configuration does not provide application authentication, role-based access, or TLS termination. Use only within an appropriately protected environment. Never commit a live roster, database, export, backup, or real student information.
 
-- [StudentDataGUI](#studentdatagui)
-  - [Table of Contents](#table-of-contents)
-  - [Overview](#overview)
-  - [Quick Start (Podman Recommended)](#quick-start-podman-recommended)
-    - [1. Install Podman and podman-compose](#1-install-podman-and-podman-compose)
-    - [2. Download the Application](#2-download-the-application)
-    - [3. Start the Application](#3-start-the-application)
-  - [Detailed Setup Instructions](#detailed-setup-instructions)
-    - [Podman Setup](#podman-setup)
-    - [Docker Setup (Alternative)](#docker-setup-alternative)
-  - [Troubleshooting](#troubleshooting)
-  - [Support](#support)
-  - [Accessibility](#accessibility)
-  - [Customization Instructions](#customization-instructions)
-  - [Contributing](#contributing)
-  - [File Structure](#file-structure)
-  - [Additional Notes](#additional-notes)
+## Quick start (Podman)
 
----
+Requirements:
 
-## Overview
+- Podman
+- A Podman Compose provider (for example, `podman-compose`)
+- A host directory with sufficient space for the image and persistent application data
 
-StudentDataGUI provides a graphical interface for entering and managing student data. It uses NiceGUI for the interface and SQLite3 for the database. The application is designed to run inside containers, so you don’t need to worry about installing or configuring complicated software.
+From the repository root:
 
----
+```bash
+podman compose -f compose.yaml build
+podman compose -f compose.yaml up -d
+podman compose -f compose.yaml ps
+podman compose -f compose.yaml logs -f student-data-gui
+```
 
-## Quick Start (Podman Recommended)
+Open [http://localhost:8080](http://localhost:8080) on the host running the container.
 
-If you are new to containers, **Podman** is a modern, rootless alternative to Docker. It is safe, secure, and easy to use.
+Stop the service without removing the bind-mounted data:
 
-### 1. Install Podman and podman-compose
+```bash
+podman compose -f compose.yaml down
+```
 
-- **Fedora/Red Hat:**
+The repository also includes a convenience script:
 
-  ```bash
-  sudo dnf install podman podman-compose
-  ```
-- **Ubuntu/Debian:**
+```bash
+./start.sh start -b -d
+./start.sh status
+./start.sh logs
+./start.sh stop
+```
 
-  ```bash
-  sudo apt-get install podman podman-compose
-  ```
-- For other systems, see the [Podman installation guide](https://podman.io/getting-started/installation).
+The script prefers Podman when it is installed. The checked-in Compose configuration selects `Dockerfile.podman`; Docker execution may require adaptation and is not the documented/verified deployment path.
 
-### 2. Download the Application
+## Persistent data
 
-- Download or clone the StudentDataGUI repository to your computer.
+The Compose service sets `APP_HOME=/app/home` and bind-mounts host `./app_home` at that path. The application creates its database and generated data beneath this directory:
 
-### 3. Start the Application
+```text
+app_home/
+├── StudentDatabase/
+│   ├── students20252026.db
+│   └── errorLogs/
+└── StudentDataFiles/
+    └── <sanitized-student-name>/
+        ├── <feature>SkillsProgression.csv
+        └── <feature>_<timestamp>.json
+```
 
-- Open a terminal in the project folder.
-- Make the start script executable (only needed once):
+Back up the entire `app_home/` directory. Do not delete it when rebuilding the container image.
 
-  ```bash
-  chmod +x start.sh
-  ```
-- Start the application:
+The repository does not include a production roster. The tracked `json_Files/students.json.txt` is a Disney-character text placeholder; it is not a JSON input used by the roster loader. Supply operational roster data through a protected runtime location. See [Roster and data lifecycle](docs/roster-and-data-lifecycle.md).
 
-  ```bash
-  ./start.sh start
-  ```
-- The application will build and run in a container.
-  When ready, open your web browser and go to:
-  [http://localhost:8080](http://localhost:8080)
+## Documentation
 
----
+The complete documentation site covers:
 
-## Detailed Setup Instructions
+- [User workflows and feature reference](docs/user-workflows.md)
+- [Application architecture and Mermaid flow diagrams](docs/architecture.md)
+- [SQLite data model and persistence](docs/data-model.md)
+- [Roster, database, and generated-record lifecycle](docs/roster-and-data-lifecycle.md)
+- [Deployment and operations](docs/deployment-operations.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Security, privacy, and accessibility](docs/security-privacy-accessibility.md)
+- [Development and testing](docs/development-and-testing.md)
+- [Instructional materials library](docs/materials-library.md)
+- [Release and operations checklist](docs/release-and-operations-checklist.md)
 
-### Podman Setup
+Build or preview the documentation locally using [these instructions](docs/local-preview.md).
 
-- **Build the Application**
-  Use the provided script for the easiest experience:
+## Run locally for development
 
-  ```bash
-  podman compose -f compose.yaml build --no-cache
+The Python package entry point is:
 
-  ```
+```bash
+python -m StudentDataGUI
+```
 
-- **Manual Podman Commands**
-  If you prefer, you can use these commands:
-  To start the application, Type the following command and then open http://localhost:8080 in the browser of your choice:
+Set a dedicated data directory before launching:
 
-  ```bash
-  podman compose up -d; podman compose logs -f
-  ```
+```bash
+export APP_HOME="$PWD/.local-app-home"
+export NICEGUI_HOST="127.0.0.1"
+export NICEGUI_PORT="8080"
+python -m StudentDataGUI
+```
 
-  To end the application: Close the browser tab or window and then stop the container:
+The declared Python version range is 3.10–3.12. Install runtime dependencies from `requirements.txt`. Some GUI/system dependencies may require operating-system packages; the container build is the most reproducible environment in this repository.
 
-  ```bash
-  podman-compose down
-  ```
+## Tests
 
-- **Configuration**
+Run the pytest suite from the repository root:
 
-  - The application uses port 8080 by default.
-    If this port is busy, you can change it:
+```bash
+python -m pytest -q
+```
 
-    ```bash
-    export NICEGUI_PORT=8081
-    ./start.sh start
-    ```
-  - Data is now stored in the `/app_home` folder at the project root. All database and student data files are located there.
-
-### Docker Setup (Alternative)
-
-If you prefer Docker, follow these steps:
-
-- **Install Docker and Docker Compose**
-  - [Docker installation guide](https://docs.docker.com/get-docker/)
-- **Start the Application**
-
-  ```bash
-  ./start.sh start
-  ```
-- **Manual Docker Commands**
-
-  ```bash
-  docker-compose up -d
-  docker-compose logs -f
-  docker-compose down
-  ```
-- **Configuration**
-  - Uses the same environment variables and folders as Podman.
-
----
-
-## Troubleshooting
-
-If you run into problems, try these solutions:
-
-1. **Permission Denied Errors**
-
-   - Make sure you own the data folders:
-
-     ```bash
-     sudo chown -R $USER:$USER ./data ./database ./logs
-     ```
-
-2. **Port Already in Use**
-
-   - Change the port:
-
-     ```bash
-     export NICEGUI_PORT=8081
-     ./start.sh start
-     ```
-
-3. **Build Failures or Application Won't Start**
-
-   - Clean and rebuild:
-
-     ```bash
-     ./start.sh clean
-     ./start.sh start -b
-     ```
-
-4. **Viewing Logs**
-
-   - To see what's happening inside the application:
-
-     ```bash
-     ./start.sh logs
-     ```
-
-5. **Checking Status**
-
-   - To check if the application is running:
-
-     ```bash
-     ./start.sh status
-     ```
-
----
-
-## Support
-
-- For container issues, use the troubleshooting steps above.
-- For application issues, [open an issue on GitHub](https://github.com/mrhunsaker/StudentDataGUI/issues).
-- For accessibility or usability questions, see the Accessibility section below.
-
----
+See [Development and testing](docs/development-and-testing.md) for test organization, focused test commands, and contribution guidance. Use synthetic data only.
 
 ## Accessibility
 
-StudentDataGUI is designed to be accessible for all users, including those using screen readers or keyboard navigation.
-
-- Uses ARIA landmarks and semantic HTML for easy navigation.
-- "Skip to main content" link for keyboard users.
-- All buttons and forms have visible, high-contrast focus indicators.
-- Error messages are announced to screen readers.
-- Dialogs and modals are accessible and manage focus correctly.
-- All images and icons have meaningful alternative text or are marked decorative.
-- Supports keyboard-only navigation and high-contrast mode.
-
-**Known Limitations:**
-
-- Some advanced focus trapping in modals may need further improvement.
-- Toast notifications may not always be announced by all screen readers.
-
-**Reporting Accessibility Issues:**
-
-- [Open an issue on GitHub](https://github.com/mrhunsaker/StudentDataGUI/issues) with the "Accessibility" label.
-- Or contact the maintainer directly via the email address in the repository.
-
-**Further Documentation:**
-
-- See [AccessibilityReport20250722.md](./AccessibilityReport20250722.md) for a detailed analysis.
-- See [AccessibilityTesting.md](./AccessibilityTesting.md) for a step-by-step testing checklist.
-
----
-
-## Customization Instructions
-
-- **Changing the Logo:**
-  Replace the logo file (`dsd-mark-white`) in the project directory with your own, using the same name and format. Restart the application.
-
-- **Updating the GitHub Logo Target:**
-  Edit the relevant HTML or configuration file, change the `href` for the GitHub logo, save, and restart.
-
-- **Modifying Footer Copyright:**
-  Edit the footer component file, update the copyright text, save, and restart.
-
----
+The application includes Atkinson Hyperlegible font assets and shared theme components. Accessibility must be validated in the running application with keyboard-only interaction and assistive technology; automated tests and the presence of accessible labels do not establish complete conformance. See [Security, privacy, and accessibility](docs/security-privacy-accessibility.md).
 
 ## Contributing
 
-1. Fork the repository.
+1. Create a feature branch.
+2. Keep changes focused and add tests.
+3. Use parameterized SQL and preserve existing data.
+4. Use synthetic fixtures and keep runtime data outside version control.
+5. Update documentation when routes, schemas, data paths, or deployment behavior change.
+6. Verify the application, documentation build, and relevant accessibility workflows before submitting a pull request.
 
-2. Create a new branch:
+## License
 
-   ```bash
-   git checkout -b feature-branch
-   ```
-
-3. Submit a pull request.
-- Follow the [Black](https://black.readthedocs.io/en/stable/) code formatter for Python code.
-
----
-
-## File Structure
-
-
-The application now creates the following structure in the project root:
-
-```
-<project-root>/app_home
-├── errorLogs
-├── StudentDataFiles
-│   ├── Student1
-│   │   ├── AbacusSkillsProgression.csv
-│   │   ├── BrailleSkillsProgression.csv
-│   │   └── ...
-├── backups
-├── students20252026.db
-```
-
----
-
-## Additional Notes
-
-- **Data Safety:** All student data is stored locally in `/app_home` at the project root. Regularly back up the `app_home` folder to prevent data loss.
-- **Updates:** To update the application, pull the latest version from GitHub and restart the container.
-- **Security:** Only run the application on trusted computers and networks, especially when handling sensitive student information.
-
----
-
-If you have any questions or need further help, please reach out via GitHub or the contact information in this repository.
+The application source is distributed under the Apache License 2.0. Individual bundled documents, fonts, logos, and linked instructional resources may have separate licensing and attribution requirements; review each resource independently before redistribution.

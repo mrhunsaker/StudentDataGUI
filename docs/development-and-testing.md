@@ -157,4 +157,4 @@ python -m pytest
 python -m compileall -q StudentDataGUI
 ```
 
-The older `tests/test_minimal.py` and `tests/test_container.py` files remain manual environment diagnostics; their functions have been renamed so pytest does not mistake boolean-returning diagnostic routines for assertion-based tests. The page-specific modules under `StudentDataGUI/test/` are retained as legacy tests but are not yet part of the automated gate. They need fixture and database isolation work before they can be promoted to required CI checks.
+The older modules directly under `tests/` and the page-specific modules under `StudentDataGUI/test/` are retained as legacy diagnostics/integration tests. They are deliberately excluded from the default `tests/unit` collection until their import paths, database isolation, and UI fixtures are modernized. The boolean-returning environment diagnostic functions have been renamed so they cannot be mistaken for assertion-based pytest tests.

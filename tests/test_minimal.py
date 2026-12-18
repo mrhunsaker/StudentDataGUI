@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-def test_basic_imports():
+def diagnostic_basic_imports():
     """Test basic Python imports that should work in any environment."""
     print("Testing basic imports...")
 
@@ -45,7 +45,7 @@ def test_basic_imports():
 
     return True
 
-def test_database_operations():
+def diagnostic_database_operations():
     """Test basic database operations."""
     print("\nTesting database operations...")
 
@@ -60,7 +60,7 @@ def test_database_operations():
 
         # Create a test table
         cursor.execute("""
-            CREATE TABLE IF NOT EXISTS test_students (
+            CREATE TABLE IF NOT EXISTS diagnostic_students (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 date_added TEXT DEFAULT CURRENT_TIMESTAMP
@@ -68,11 +68,11 @@ def test_database_operations():
         """)
 
         # Insert test data
-        cursor.execute("INSERT INTO test_students (name) VALUES (?)", ("Test Student",))
+        cursor.execute("INSERT INTO diagnostic_students (name) VALUES (?)", ("Test Student",))
         conn.commit()
 
         # Query test data
-        cursor.execute("SELECT * FROM test_students")
+        cursor.execute("SELECT * FROM diagnostic_students")
         result = cursor.fetchone()
 
         conn.close()
@@ -91,25 +91,25 @@ def test_database_operations():
         print(f"✗ Database test failed: {e}")
         return False
 
-def test_file_operations():
+def diagnostic_file_operations():
     """Test file system operations."""
     print("\nTesting file operations...")
 
     try:
         # Test directory creation
-        test_dir = Path("/tmp/student_data_test")
-        test_dir.mkdir(exist_ok=True)
+        diagnostic_dir = Path("/tmp/student_data_test")
+        diagnostic_dir.mkdir(exist_ok=True)
 
         # Test file writing
-        test_file = test_dir / "test.txt"
-        test_file.write_text("Hello, Student Data GUI!")
+        diagnostic_file = diagnostic_dir / "test.txt"
+        diagnostic_file.write_text("Hello, Student Data GUI!")
 
         # Test file reading
-        content = test_file.read_text()
+        content = diagnostic_file.read_text()
 
         # Clean up
-        test_file.unlink()
-        test_dir.rmdir()
+        diagnostic_file.unlink()
+        diagnostic_dir.rmdir()
 
         if content == "Hello, Student Data GUI!":
             print("✓ File operations working")
@@ -122,7 +122,7 @@ def test_file_operations():
         print(f"✗ File operations test failed: {e}")
         return False
 
-def test_environment():
+def diagnostic_environment():
     """Test environment variables and paths."""
     print("\nTesting environment...")
 
@@ -151,7 +151,7 @@ def test_environment():
         print(f"✗ Unexpected error importing StudentDataGUI: {e}")
         return False
 
-def test_nicegui_availability():
+def diagnostic_nicegui_availability():
     """Test if NiceGUI is available (optional for container validation)."""
     print("\nTesting NiceGUI availability...")
 
@@ -170,27 +170,27 @@ def main():
     print("=" * 60)
 
     tests = [
-        ("Basic Imports", test_basic_imports),
-        ("Database Operations", test_database_operations),
-        ("File Operations", test_file_operations),
-        ("Environment", test_environment),
-        ("NiceGUI Availability", test_nicegui_availability),
+        ("Basic Imports", diagnostic_basic_imports),
+        ("Database Operations", diagnostic_database_operations),
+        ("File Operations", diagnostic_file_operations),
+        ("Environment", diagnostic_environment),
+        ("NiceGUI Availability", diagnostic_nicegui_availability),
     ]
 
     passed = 0
     total = len(tests)
 
-    for test_name, test_func in tests:
-        print(f"\n{test_name}:")
+    for diagnostic_name, diagnostic_func in tests:
+        print(f"\n{diagnostic_name}:")
         print("-" * 40)
         try:
-            if test_func():
+            if diagnostic_func():
                 passed += 1
-                print(f"✓ {test_name} PASSED")
+                print(f"✓ {diagnostic_name} PASSED")
             else:
-                print(f"✗ {test_name} FAILED")
+                print(f"✗ {diagnostic_name} FAILED")
         except Exception as e:
-            print(f"✗ {test_name} ERROR: {e}")
+            print(f"✗ {diagnostic_name} ERROR: {e}")
 
     print("\n" + "=" * 60)
     print(f"Test Results: {passed}/{total} tests passed")

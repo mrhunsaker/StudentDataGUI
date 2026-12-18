@@ -154,7 +154,7 @@ Run the same checks locally:
 ```bash
 python -m pip install pytest
 python -m pytest
-python -m compileall -q StudentDataGUI
+python -m compileall -q StudentDataGUI/appHelpers StudentDataGUI/appPages StudentDataGUI/appTheming StudentDataGUI/main.py
 ```
 
 The older modules directly under `tests/` and the page-specific modules under `StudentDataGUI/test/` are retained as legacy diagnostics/integration tests. They are deliberately excluded from the default `tests/unit` collection until their import paths, database isolation, and UI fixtures are modernized. The boolean-returning environment diagnostic functions have been renamed so they cannot be mistaken for assertion-based pytest tests.

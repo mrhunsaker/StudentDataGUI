@@ -1,5 +1,40 @@
 site_name: StudentDataGUI
+site_description: Accessible instructional progression, assessment, and student-record workflows for educators.
 site_url: https://mrhunsaker.github.io/StudentDataGUI/
 repo_url: https://github.com/mrhunsaker/StudentDataGUI
 theme:
   name: catppuccin
+
+nav:
+  - Overview: index.md
+  - User guide:
+      - Feature reference: user-workflows.md
+      - Feature implementation notes: feature-guide.md
+      - Instructional materials: materials-library.md
+  - Technical reference:
+      - Architecture and runtime flows: architecture.md
+      - Data model and persistence: data-model.md
+      - Roster and data lifecycle: roster-and-data-lifecycle.md
+  - Operations:
+      - Deployment and operations: deployment-operations.md
+      - Troubleshooting: troubleshooting.md
+      - Security, privacy, and accessibility: security-privacy-accessibility.md
+      - Release checklist: release-and-operations-checklist.md
+  - Development:
+      - Development and testing: development-and-testing.md
+      - Local documentation preview: local-preview.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+  - javascripts/mermaid-init.js

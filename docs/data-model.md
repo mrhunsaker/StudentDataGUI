@@ -111,15 +111,16 @@ The schema declares foreign keys with cascading deletes. The current connection 
 
 ## Session write sequence
 
-For a part-based assessment, page modules generally perform the following operations:
+For a part-based assessment, page modules generally perform these operations:
 
-1. Find the student by name; insert a student row if no match exists.
-2. Find or create the progress type.
-3. Find or create the assessment-part catalog entries.
-4. Insert a progress-session row.
-5. Insert one result row for each entered assessment part.
-6. Commit the database transaction.
-7. For pages using the artifact helper, write a CSV row set and a timestamped JSON snapshot.
+1. Find the student by name; insert and commit a student row if no match exists.
+2. Find or create the progress type; a newly inserted type is committed.
+3. Find or create assessment-part catalog entries; newly seeded parts are committed.
+4. Insert and commit the progress-session row.
+5. Insert result rows and commit the results.
+6. For pages using the artifact helper, append CSV output and write a timestamped JSON snapshot.
+
+The current page helpers commit at several stages rather than wrapping the entire workflow in one explicit transaction. A session row can therefore be committed before all result rows have been written.
 
 ```mermaid
 sequenceDiagram
@@ -129,14 +130,24 @@ sequenceDiagram
     UI->>DB: SELECT Student by name
     alt Student not found
         UI->>DB: INSERT Student
+        UI->>DB: COMMIT
     end
-    UI->>DB: SELECT or INSERT ProgressType
-    UI->>DB: SELECT or INSERT AssessmentPart records
+    UI->>DB: SELECT ProgressType
+    alt ProgressType not found
+        UI->>DB: INSERT ProgressType
+        UI->>DB: COMMIT
+    end
+    UI->>DB: SELECT AssessmentPart catalog
+    opt Parts need seeding
+        UI->>DB: INSERT OR IGNORE parts
+        UI->>DB: COMMIT
+    end
     UI->>DB: INSERT ProgressSession
+    UI->>DB: COMMIT
     loop Each assessment part
         UI->>DB: INSERT AssessmentResult
     end
-    UI->>DB: COMMIT
+    UI->>DB: COMMIT results
     opt Artifact-enabled page
         UI->>FS: Append CSV session output
         UI->>FS: Write timestamped JSON snapshot
@@ -144,7 +155,7 @@ sequenceDiagram
     UI-->>UI: Refresh history / plot
 ```
 
-The database transaction and file operations are separate. There is no distributed transaction coordinating SQLite with the filesystem. A failure after the database commit can leave a database record without a matching export; a failure before commit may leave no committed database record even if some separate output was written. Check both stores when reconciling an incomplete save.
+The database commits and file operations are separate. There is no single transaction coordinating student/type/part creation, the session, result rows, and filesystem exports. A failure partway through can leave a student/type/session without the full expected result set. A failure after the results commit can leave database records without matching CSV/JSON artifacts. Check the session and both persistence channels when reconciling an incomplete save.
 
 ## Database initialization and schema changes
 
